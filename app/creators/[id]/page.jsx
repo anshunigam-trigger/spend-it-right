@@ -6,7 +6,7 @@ import "../creators.css";
 export const dynamic = "force-dynamic";
 const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
-export default async function CreatorDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CreatorDetailPage({ params }) {
   const { id } = await params;
   const [creator, dataset] = await Promise.all([getCreator(id), getDataset()]);
   if (!creator?.summary || !dataset) notFound();

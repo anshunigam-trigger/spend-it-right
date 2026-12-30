@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 
 export default function GlobalSearch() {
   const [query, setQuery] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event) {
     event.preventDefault();
     const input = event.currentTarget.querySelector("input");
     const value = query.trim();

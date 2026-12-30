@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const data = await import("../lib/dataset.ts");
+const data = await import("../lib/dataset.js");
 
 test("authorized post CSV import handles BOM, records provenance, anonymizes creator keys, and keeps existing data safe on rejected replacement", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "spend-it-right-data-test-"));

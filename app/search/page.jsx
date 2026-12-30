@@ -5,7 +5,7 @@ import "./search.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ query?: string }> }) {
+export default async function SearchPage({ searchParams }) {
   const { query = "" } = await searchParams;
   const trimmed = query.trim();
   const needle = trimmed.toLowerCase();

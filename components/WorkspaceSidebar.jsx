@@ -12,7 +12,7 @@ const items = [
   ["/reports", "▤", "Reports"],
   ["/data", "◈", "Model & Data"],
   ["/settings", "⚙", "Settings"],
-] as const;
+];
 
 export default function WorkspaceSidebar() {
   const pathname = usePathname();

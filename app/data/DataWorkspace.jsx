@@ -1,20 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import type { DatasetInfo } from "@/lib/dataset";
-import type { ModelReport } from "@/lib/model";
+import { useState } from "react";
 import "./data.css";
 
-export default function DataWorkspace({ initialDataset, initialModel }: { initialDataset: DatasetInfo | null; initialModel: ModelReport | null }) {
+export default function DataWorkspace({ initialDataset, initialModel }) {
   const [dataset, setDataset] = useState(initialDataset);
   const [model, setModel] = useState(initialModel);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState(null);
 
-  async function importFile(event: FormEvent<HTMLFormElement>) {
+  async function importFile(event) {
     event.preventDefault(); setBusy(true); setNotice(""); setError("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);

@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const { validateCampaignInput } = await import("../lib/validation.ts");
-const campaigns = await import("../lib/campaigns.ts");
+const { validateCampaignInput } = await import("../lib/validation.js");
+const campaigns = await import("../lib/campaigns.js");
 
 test("campaign input validation trims the brief and rounds the budget", () => {
   assert.deepEqual(validateCampaignInput({ brief: "  Launch our new skincare line  ", budgetInr: 1000.6 }), {

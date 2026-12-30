@@ -13,8 +13,8 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
-  let body: unknown;
+export async function POST(request) {
+  let body;
   try {
     body = await request.json();
   } catch {

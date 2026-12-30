@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Campaign } from "@/lib/campaigns";
 import "./detail.css";
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-export default function CampaignDetailClient({ initialCampaign }: { initialCampaign: Campaign }) {
+export default function CampaignDetailClient({ initialCampaign }) {
   const [campaign, setCampaign] = useState(initialCampaign);
   const [brief, setBrief] = useState(initialCampaign.brief);
   const [budget, setBudget] = useState(String(initialCampaign.budgetInr));
@@ -21,20 +20,20 @@ export default function CampaignDetailClient({ initialCampaign }: { initialCampa
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  async function request(payload: Record<string, unknown>) {
+  async function request(payload) {
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/campaigns/${campaign.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not update campaign.");
-      const next = result.campaign as Campaign;
+      const next = result.campaign;
       setCampaign(next); setBrief(next.brief); setBudget(String(next.budgetInr)); setObjective(next.objective); setAudience(next.audience); setMarket(next.market); setPlatforms(next.platforms.join(", ")); setTopics(next.topics.join(", ")); setCommand(""); setNotice(result.message ?? "Saved.");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not update campaign."); }
     finally { setBusy(false); }
   }
 
-  function download(format: "json" | "csv") {
-    const csvCell = (value: unknown) => {
+  function download(format) {
+    const csvCell = (value) => {
       const text = String(value ?? "");
       const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
       return `"${safe.replaceAll('"', '""')}"`;

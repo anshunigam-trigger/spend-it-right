@@ -10,8 +10,8 @@
 
 | Layer | Proposed Choice | Current Prototype State |
 | --- | --- | --- |
-| **Frontend** | Next.js App Router + strict TypeScript (existing workspace UI preserved) | Active (`next` 15.5.31, `react` 19.1.1, custom CSS tokens) |
-| **Backend** | Single Python **FastAPI** modular monolith (+ Next.js BFF route layer for session cookies) | Next.js Node route handlers only; no FastAPI service yet |
+| **Frontend** | Next.js App Router + JavaScript (`.js`/`.jsx`, `jsconfig.json`) | Active (`next` 15.5.31, `react` 19.1.1, JavaScript, custom CSS tokens) |
+| **Backend** | Single Python **FastAPI** modular monolith (+ Next.js JavaScript BFF route layer for session cookies) | Next.js Node JavaScript route handlers only; no FastAPI service yet |
 | **Database** | **PostgreSQL** with SQLAlchemy 2.x + Alembic migrations | Local JSON files under `data/local/` (`campaigns.json`) |
 | **Authentication** | **Auth.js (NextAuth v5)** or **Clerk** behind a server session boundary | Not implemented |
 | **Object Storage** | **S3-compatible object storage** (R2 / S3 in prod; local dir / MinIO in dev) | Local disk (`data/local/`) |
@@ -26,10 +26,10 @@
 
 ## 1. Next.js Frontend
 
-- **Decision:** Keep the existing **Next.js App Router (15.5.x) + React 19 + strict TypeScript** frontend as the web client and lightweight BFF layer, keeping existing design tokens (`app/brand-refresh.css`, `app/globals.css`) and page structure intact.
-- **Reason:** All primary workspace pages (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`) are already implemented, linted, type-checked, and building cleanly. Keeping Next.js preserves SSR/RSC speed and zero-rewrite continuity.
-- **Alternatives considered:** Rewriting frontend in Vite/React SPA or Remix; migrating all CSS to Tailwind/shadcn immediately.
-- **Trade-offs:** Rewriting or restyling now would discard working UI and delay core SaaS, ML, and optimizer delivery. Keeping custom CSS avoids churn while allowing incremental component extraction (e.g., typed API client, Zod validation, accessible charts in Plan Studio/Trends).
+- **Decision:** Keep the existing **Next.js App Router (15.5.x) + React 19 + JavaScript (`.js`/`.jsx`, `jsconfig.json`)** frontend as the web client and lightweight BFF layer, keeping existing design tokens (`app/brand-refresh.css`, `app/globals.css`) and page structure intact.
+- **Reason:** All primary workspace pages (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`) are implemented in JavaScript per project owner direction, linted, and building cleanly. Keeping Next.js preserves SSR/RSC speed and zero-rewrite continuity.
+- **Alternatives considered:** Keeping TypeScript across the frontend, or rewriting frontend in Vite/React SPA or Tailwind/shadcn immediately.
+- **Trade-offs:** Plain JavaScript removes static compile-time TypeScript checks on the frontend, so discipline with runtime input validation (e.g., Zod at boundaries), ESLint, and automated API/UI tests is essential while keeping UI iteration fast and direct.
 
 ---
 

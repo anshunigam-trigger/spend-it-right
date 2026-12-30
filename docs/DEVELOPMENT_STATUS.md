@@ -10,11 +10,11 @@
 | Step 1 Deliverable | Status | Evidence / Notes |
 | --- | --- | --- |
 | Repository & spec inspection | Complete | Inspected all `app/`, `components/`, `lib/`, `ml/`, `tests/`, `docs/`, `data/`, and config files. Documented in [BASELINE_ASSESSMENT.md](./BASELINE_ASSESSMENT.md). |
-| Git status & repository baseline | Complete (local) | No `.git` existed initially; initialized Git repository on branch `main` with `.gitignore` safeguards and clean baseline commit. No remote origin configured yet. |
-| Local prototype data backup | Complete & verified | Created external timestamped backup at `C:\Hackthons\Encode-backups\spend-it-right-20261231T025031`; verified SHA-256 checksums, JSON parsing, and temp restore via `lib/campaigns.ts`. Original files preserved. Documented in [DATA_BACKUP_RECORD.md](./DATA_BACKUP_RECORD.md). |
+| Git status & repository baseline | Complete (pushed) | Initialized Git repository on branch `main`, pushed baseline & tag `step-1-baseline` to `https://github.com/anshunigam-trigger/spend-it-right`, and converted Next.js codebase from TypeScript to JavaScript (`.js`/`.jsx` + `jsconfig.json`). |
+| Local prototype data backup | Complete & verified | Created external timestamped backup at `C:\Hackthons\Encode-backups\spend-it-right-20261231T025031`; verified SHA-256 checksums, JSON parsing, and temp restore via `lib/campaigns.js`. Original files preserved. Documented in [DATA_BACKUP_RECORD.md](./DATA_BACKUP_RECORD.md). |
 | Product & data policies | Complete | Created [PRODUCT_AND_DATA_POLICIES.md](./PRODUCT_AND_DATA_POLICIES.md) covering roles, permissions, campaign/plan/dataset/model lifecycles, anonymization, retention, audit logs, and observed/predicted/simulated distinctions. |
-| Architecture decisions | Complete | Created [ARCHITECTURE_DECISIONS.md](./ARCHITECTURE_DECISIONS.md) covering Next.js, FastAPI modular monolith, PostgreSQL, Auth, Object Storage, ML serving, Orchestration, OR-Tools optimizer, Job queues, Deployment, and Logging/Monitoring. |
-| Baseline checks & pre-step cleanup | Passing | `eslint`, `tsc --noEmit`, `node --test` (`3/3`), `py_compile ml/train.py`, `next build`, and production route smoke checks all passed. |
+| Architecture decisions | Complete | Created [ARCHITECTURE_DECISIONS.md](./ARCHITECTURE_DECISIONS.md) covering Next.js (JavaScript), Python FastAPI modular monolith, PostgreSQL, Auth, Object Storage, ML serving, Orchestration, OR-Tools optimizer, Job queues, Deployment, and Logging/Monitoring. |
+| Baseline checks & pre-step cleanup | Passing | `eslint`, `node --test` (`3/3`), `py_compile ml/train.py`, `next build`, and production route smoke checks all passed on JavaScript codebase. |
 
 ---
 

@@ -12,8 +12,8 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
-  let form: FormData;
+export async function POST(request) {
+  let form;
   try { form = await request.formData(); } catch { return NextResponse.json({ error: "Send the dataset as a multipart form." }, { status: 400 }); }
   const file = form.get("file");
   const title = form.get("title");

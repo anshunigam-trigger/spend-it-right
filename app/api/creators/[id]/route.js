@@ -4,7 +4,7 @@ import { getCreator, getDataset } from "@/lib/dataset";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(_request, context) {
   const { id } = await context.params;
   try {
     const creator = await getCreator(id);

@@ -2,22 +2,21 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { Campaign } from "@/lib/campaigns";
 import "./list.css";
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-const filters = ["All", "Drafts", "Approved", "Archived"] as const;
+const filters = ["All", "Drafts", "Approved", "Archived"];
 
-export default function CampaignsList({ initialCampaigns }: { initialCampaigns: Campaign[] }) {
+export default function CampaignsList({ initialCampaigns }) {
   const [campaigns, setCampaigns] = useState(initialCampaigns);
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const filtered = useMemo(() => campaigns.filter((campaign) => (filter === "All" || (filter === "Drafts" && campaign.status === "draft") || (filter === "Approved" && campaign.status === "approved") || (filter === "Archived" && campaign.status === "archived")) && `${campaign.name} ${campaign.brief} ${campaign.objective}`.toLowerCase().includes(query.toLowerCase())), [campaigns, filter, query]);
 
-  async function action(campaign: Campaign, type: "archive" | "duplicate" | "restore") {
+  async function action(campaign, type) {
     setBusyId(campaign.id); setNotice(""); setError("");
     try {
       const response = await fetch(`/api/campaigns/${campaign.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: type }) });

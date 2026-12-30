@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
-import type { Campaign } from "@/lib/campaigns";
+import { useEffect, useState } from "react";
 import GlobalSearch from "@/components/GlobalSearch";
 import CreatorHeroArt from "@/components/CreatorHeroArt";
 import "./overview.css";
@@ -16,7 +15,7 @@ const starters = [
 export default function HomePage() {
   const [brief, setBrief] = useState("");
   const [budget, setBudget] = useState("1000000");
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [campaigns, setCampaigns] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +40,7 @@ export default function HomePage() {
   const openCampaigns = campaigns.filter((campaign) => campaign.status !== "archived");
   const managerBudget = openCampaigns.reduce((total, campaign) => total + campaign.budgetInr, 0);
 
-  async function create(event: FormEvent<HTMLFormElement>) {
+  async function create(event) {
     event.preventDefault();
     setBusy(true);
     setError("");

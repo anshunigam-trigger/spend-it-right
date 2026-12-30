@@ -32,11 +32,11 @@ export async function POST() {
     const report = JSON.parse(stdout.trim());
     return NextResponse.json({ model: report });
   } catch (error) {
-    const commandError = error as NodeJS.ErrnoException & { stderr?: string; message?: string };
-    const stderrLastLine = commandError.stderr?.trim().split(/\r?\n/).filter(Boolean).at(-1);
-    const message = commandError.code === "ENOENT"
+    const commandError = error;
+    const stderrLastLine = commandError?.stderr?.trim().split(/\r?\n/).filter(Boolean).at(-1);
+    const message = commandError?.code === "ENOENT"
       ? "Python is unavailable. Install Python dependencies from ml/requirements.txt and set PYTHON_EXECUTABLE if needed."
-      : stderrLastLine || commandError.message || "Training failed.";
+      : stderrLastLine || commandError?.message || "Training failed.";
     return NextResponse.json({ error: message }, { status: 422 });
   }
 }

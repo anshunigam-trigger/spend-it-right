@@ -21,7 +21,6 @@ Optional model training requires Python 3.11 or later. Install dependencies with
 ```bash
 npm run dev
 npm run lint
-npm run typecheck
 npm test
 npm run build
 npm start
@@ -29,7 +28,7 @@ npm start
 
 ## Current architecture and limits
 
-- Next.js App Router and strict TypeScript.
+- Next.js App Router and JavaScript (`.js` / `.jsx`).
 - Campaign records and version snapshots are stored in local JSON files. The campaign list supports search, filtering, duplicate/archive actions; details support typed/keyword revisions, undo/compare, and CSV/JSON exports.
 - CSV import requires source URL, license/terms, and a user permission statement. It rejects direct identity columns and pseudonymizes creator/post IDs before storage.
 - Creator profiles and historical topic windows use observed imported values. They do not forecast next-post outcomes or trends.
