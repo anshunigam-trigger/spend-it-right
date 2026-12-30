@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { promisify } from "node:util";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -8,6 +9,17 @@ import { getModelReport } from "@/lib/model";
 const run = promisify(execFile);
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function resolvePythonExecutable() {
+  if (process.env.PYTHON_EXECUTABLE) return process.env.PYTHON_EXECUTABLE;
+  const venvPython = path.join(
+    process.cwd(),
+    ".venv",
+    process.platform === "win32" ? "Scripts" : "bin",
+    process.platform === "win32" ? "python.exe" : "python",
+  );
+  return existsSync(venvPython) ? venvPython : "python";
+}
 
 export async function GET() {
   try {
@@ -26,7 +38,7 @@ export async function POST() {
   }
   if (!dataset) return NextResponse.json({ error: "Import an authorized dataset before training." }, { status: 409 });
   const dataDirectory = path.resolve(process.env.SPEND_IT_RIGHT_DATA_DIR ?? "./data/local");
-  const python = process.env.PYTHON_EXECUTABLE ?? "python";
+  const python = resolvePythonExecutable();
   try {
     const { stdout } = await run(python, ["ml/train.py", "--input-dir", dataDirectory, "--artifact-dir", path.join(dataDirectory, "models")], { cwd: process.cwd(), timeout: 120_000, maxBuffer: 2_000_000, windowsHide: true });
     const report = JSON.parse(stdout.trim());

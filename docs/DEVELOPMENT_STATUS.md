@@ -26,7 +26,7 @@
 | Authentication & multi-tenancy | Not implemented (`Settings` confirms unconfigured). | **Next gated step (Step 2):** Human decision on Clerk vs. Auth.js v5, then auth + org membership. |
 | PostgreSQL & migrations | Not implemented (local JSON only). | Blocked until Step 2 completes; scheduled for Step 4–5. |
 | Dataset sourcing & import gate | CSV importer exists locally; **no dataset imported or legally approved**. | Candidate sources listed in [data-provenance.md](./data-provenance.md); team review/selection required before Step 8. |
-| Influencer Intel ML | Training script `ml/train.py` exists (`ml/requirements.txt` has version pin mismatch noted in baseline). No model trained or deployed. | Blocked on approved real-post dataset (Step 8–12). |
+| Influencer Intel ML | Training script `ml/train.py` exists (`ml/requirements.txt` pinned to `joblib==1.6.0`, `numpy==2.3.5`, `scikit-learn==1.10.0` and verified in project `.venv`). No model trained or deployed. | Blocked on approved real-post dataset (Step 8–12). |
 | Trend Scout & Campaign Auditor | Historical 30-day counts and `>5×` outlier notice only. | Scheduled for Step 13–14 after data & ML baseline. |
 | Orchestrator, NLU, & Optimizer | Deterministic keyword parser only; no LLM key configured, no OR-Tools optimizer. | Scheduled for Step 15–18. |
 | Deployment & challenge package | Undeployed local prototype; PDF report (<=5 pages) and 2-min demo video pending completion of core workflows. | Final release gates (Step 21–23). |
@@ -39,9 +39,9 @@
 2. **Authentication provider choice (required for Step 2):** Choose between **Clerk** (managed orgs/invitations) and **Auth.js v5** (sessions/accounts stored in our PostgreSQL DB).
 3. **Cross-import creator pseudonymization policy:** Confirm whether to retain per-import random salts (no cross-import tracking) or adopt an organization-scoped keyed HMAC pseudonym so longitudinal creator histories persist across dataset updates.
 4. **Plan approval dual-control:** Confirm whether a `Manager` may approve their own submitted plan in small workspaces or if strict two-person approval (`Manager` submits, `Owner`/`Admin` or peer approves) is mandatory by default.
-5. **`ml/requirements.txt` pin mismatch:** Update `scikit-learn==1.10.0` and `joblib==1.6.0` pins to reproducible available versions (e.g., matching verified local `scikit-learn==1.8.0`, `joblib==1.5.3`, `numpy==2.3.5`) when touching ML tooling in a coding step.
+5. **Python `.venv` activation for training:** Local global Python has older `joblib==1.5.3` / `scikit-learn==1.8.0`; use `.venv` (which matches `ml/requirements.txt` pins `joblib==1.6.0`, `numpy==2.3.5`, `scikit-learn==1.10.0`) or set `PYTHON_EXECUTABLE=.venv\Scripts\python.exe` when invoking `ml/train.py`.
 6. **Permitted public dataset & historical simulation cutoff:** Select and approve the real public creator-post dataset before Step 8/10, and record whether follower counts in that dataset are post-time or crawl-time.
-7. **Challenge submission deadline & remote Git host:** Confirm the exact submission calendar date from the launch announcement and attach a remote GitHub repository when ready to push.
+7. **Challenge submission deadline:** Confirm the exact submission calendar date from the launch announcement (GitHub remote `origin` is already connected at `https://github.com/anshunigam-trigger/spend-it-right`).
 
 ---
 

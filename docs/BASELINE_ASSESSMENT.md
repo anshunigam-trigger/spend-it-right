@@ -75,7 +75,7 @@ Verified Markdown files present in the workspace:
 
 ### ML Scripts & Python Environment (`ml/`)
 - [ml/train.py](../ml/train.py) — Chronological 70/15/15 split using strictly prior-post features (`FEATURES` of length 9), `RandomForestRegressor` trained separately on `log1p(likes)` and `log1p(comments)`, compared against `prior_likes_mean_3` / `prior_comments_mean_3` recent-average baseline, plus 80% validation-residual interval calibration. Refuses `demoData: true`. Not connected to any inference endpoint, lacks LLM baseline (Baseline 2), lacks portfolio backtest vs. most-followed baseline, and has not been trained on real data.
-- **Dependency version mismatch identified:** [ml/requirements.txt](../ml/requirements.txt) specifies `joblib==1.6.0`, `numpy==2.3.5`, `scikit-learn==1.10.0`, while the local Python `3.13.7` environment has `joblib==1.5.3`, `numpy==2.3.5`, and `scikit-learn==1.8.0` installed (and `scikit-learn==1.10.0` is not a valid PyPI release).
+- **Dependency environment note:** [ml/requirements.txt](../ml/requirements.txt) pins `joblib==1.6.0`, `numpy==2.3.5`, and `scikit-learn==1.10.0` (all valid PyPI releases). The system global Python `3.13.7` had older `joblib==1.5.3` and `scikit-learn==1.8.0` installed; a project-local `.venv` (ignored by `.gitignore`) matches the exact pinned versions in `ml/requirements.txt`.
 
 ### Existing Agent Logic
 - **Campaign Orchestrator / NLU:** Deterministic regex/keyword parser in `createCampaign()` and `interpretRevision()` inside [lib/campaigns.js](../lib/campaigns.js). No LLM SDK or API integration exists.
