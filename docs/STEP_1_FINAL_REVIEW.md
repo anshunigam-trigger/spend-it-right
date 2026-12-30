@@ -71,11 +71,12 @@
 - **Missing external spec file:** `application_pages_and_functionalities.md` referenced in [docs/master_checklist.md](./master_checklist.md) is absent from the repository.
 - **Lack of API/browser tests:** Current automated tests cover `lib/` helpers (`3/3`); API integration and Playwright UI tests remain to be added in later steps.
 
-### Decisions Requiring Human Approval Before Step 2 Coding
-1. **Authentication provider:** **Clerk** vs. **Auth.js v5** (backed by PostgreSQL).
-2. **Approval dual-control default:** Whether `Manager` self-approval is permitted in small workspaces or two-person review (`Manager` submits, peer/`Owner`/`Admin` approves) is mandatory by default.
-3. **Key storage for `org_hmac_secret`:** Dedicated secret manager / KMS vs. encrypted organization secret column in PostgreSQL (needed by Step 4/8).
-4. **First approved public dataset & LLM provider:** Dataset license review and LLM provider credentials (`LLM_PROVIDER`, `LLM_API_KEY`) prior to ML/agent steps.
+### Confirmed & Remaining Decisions Before Step 2 Coding
+- **Confirmed — Backend / API:** All backend and API endpoints in **Python FastAPI** modular monolith (`backend/`).
+- **Confirmed — Authentication:** **Clerk** (`@clerk/nextjs` + FastAPI JWT/JWKS verification).
+1. **Approval dual-control default:** Whether `Manager` self-approval is permitted in small workspaces or two-person review (`Manager` submits, peer/`Owner`/`Admin` approves) is mandatory by default.
+2. **Key storage for `org_hmac_secret`:** Dedicated secret manager / KMS vs. encrypted organization secret column in PostgreSQL (needed by Step 4/8).
+3. **First approved public dataset & LLM provider:** Dataset license review and LLM provider credentials (`LLM_PROVIDER`, `LLM_API_KEY`) prior to ML/agent steps.
 
 ---
 
@@ -83,6 +84,6 @@
 
 **DECISION: STEP 1 PASSED — BASELINE COMPLETE AND VERIFIED**
 
-All Step 1 objectives (repository inspection, Git initialization & remote sync, verified external backup & temp restore test, `.gitignore` hardening, complete product/data policies including longitudinal pseudonymization, architecture decisions, and green lint/test/build/Python checks) are verified complete without beginning authentication implementation.
+All Step 1 objectives (repository inspection, Git initialization & remote sync, verified external backup & temp restore test, `.gitignore` hardening, complete product/data policies including longitudinal pseudonymization, confirmed architecture decisions for **FastAPI** backend and **Clerk** auth, and green lint/test/build/Python checks) are verified complete without beginning authentication implementation.
 
-The project is cleared to proceed to **Step 2 (Authentication and Organization Model)** once the human owner confirms the auth provider choice (`Clerk` vs. `Auth.js v5`) and dual-control approval preference.
+The project is cleared to proceed to **Step 2 (Authentication and Organization Model with Clerk + FastAPI)**.

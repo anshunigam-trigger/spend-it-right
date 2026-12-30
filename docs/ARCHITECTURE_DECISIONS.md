@@ -8,12 +8,12 @@
 
 ## Summary of Proposed Target Stack
 
-| Layer | Proposed Choice | Current Prototype State |
+| Layer | Confirmed Decision | Current Prototype State |
 | --- | --- | --- |
 | **Frontend** | Next.js App Router + JavaScript (`.js`/`.jsx`, `jsconfig.json`) | Active (`next` 15.5.31, `react` 19.1.1, JavaScript, custom CSS tokens) |
-| **Backend** | Single Python **FastAPI** modular monolith (+ Next.js JavaScript BFF route layer for session cookies) | Next.js Node JavaScript route handlers only; no FastAPI service yet |
+| **Backend / API** | **100% Python FastAPI modular monolith** (all API & domain endpoints in FastAPI; migrate current `app/api/*` out of Next.js) | Legacy prototype Next.js `app/api/*` handlers only; FastAPI backend not yet scaffolded |
 | **Database** | **PostgreSQL** with SQLAlchemy 2.x + Alembic migrations | Local JSON files under `data/local/` (`campaigns.json`) |
-| **Authentication** | **Auth.js (NextAuth v5)** or **Clerk** behind a server session boundary | Not implemented |
+| **Authentication** | **Clerk** (`@clerk/nextjs` frontend + server-verified Clerk JWT/JWKS in FastAPI) | Not implemented |
 | **Object Storage** | **S3-compatible object storage** (R2 / S3 in prod; local dir / MinIO in dev) | Local disk (`data/local/`) |
 | **ML Serving** | Versioned in-process Python inference service inside FastAPI | Offline candidate script `ml/train.py` invoked via `execFile` |
 | **Agent Orchestration** | Typed Python async orchestrator + vendor-neutral LLM adapter | Deterministic regex parser (`lib/campaigns.js`) + static UI labels |
@@ -26,21 +26,21 @@
 
 ## 1. Next.js Frontend
 
-- **Decision:** Keep the existing **Next.js App Router (15.5.x) + React 19 + JavaScript (`.js`/`.jsx`, `jsconfig.json`)** frontend as the web client and lightweight BFF layer, keeping existing design tokens (`app/brand-refresh.css`, `app/globals.css`) and page structure intact.
-- **Reason:** All primary workspace pages (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`) are implemented in JavaScript per project owner direction, linted, and building cleanly. Keeping Next.js preserves SSR/RSC speed and zero-rewrite continuity.
-- **Alternatives considered:** Keeping TypeScript across the frontend, or rewriting frontend in Vite/React SPA or Tailwind/shadcn immediately.
-- **Trade-offs:** Plain JavaScript removes static compile-time TypeScript checks on the frontend, so discipline with runtime input validation (e.g., Zod at boundaries), ESLint, and automated API/UI tests is essential while keeping UI iteration fast and direct.
+- **Decision:** Keep the existing **Next.js App Router (15.5.x) + React 19 + JavaScript (`.js`/`.jsx`, `jsconfig.json`)** strictly as the web frontend UI (and Clerk client/middleware boundary), keeping existing design tokens (`app/brand-refresh.css`, `app/globals.css`) and page structure intact while migrating all `/api/*` endpoints out of Next.js into FastAPI.
+- **Reason:** All primary workspace pages (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`) are implemented in JavaScript per project owner direction, linted, and building cleanly. Moving all API routes out of Next.js avoids split-brain backend logic across Node and Python.
+- **Alternatives considered:** Keeping API routes in Next.js Node alongside Python FastAPI, or rewriting frontend in Vite/React SPA.
+- **Trade-offs:** Plain JavaScript removes static compile-time TypeScript checks on the frontend, so discipline with runtime input validation, ESLint, and automated API/UI tests is essential while keeping UI iteration fast and direct.
 
 ---
 
 ## 2. Backend Architecture
 
-- **Decision:** Adopt a **single FastAPI (Python 3.11+) modular monolith** for domain services, PostgreSQL repositories, ML training/inference, agent orchestration, and deterministic optimization—paired with Next.js server-side session handling/BFF proxying.
-- **Reason:** The core domain logic—`scikit-learn`/CatBoost/XGBoost model training and inference, OR-Tools constraint optimization, statistical/anomaly auditing, time-series forecasting, and structured LLM orchestration—is natively Python. Running these inside one FastAPI codebase removes fragile Node-to-Python `execFile` subprocess calls (`app/api/model/route.js`), shares Pydantic v2 domain schemas across API, agents, and ML, and avoids multi-service network hops.
+- **Decision (Confirmed):** Build **all Backend and API functionality in a single Python 3.11+ FastAPI modular monolith** (`backend/`), owning authentication enforcement, organization/RBAC domain logic, PostgreSQL repositories, ML training/inference, agent orchestration, deterministic optimization, and reporting exports.
+- **Reason:** Putting every API endpoint inside one FastAPI codebase removes dual-backend drift between Next.js `app/api/*` and Python, eliminates fragile Node-to-Python `execFile` subprocess calls (`app/api/model/route.js`), shares Pydantic v2 validation schemas across API, agents, and ML, and preserves a clean monolith without microservices overhead.
 - **Alternatives considered:**
-  1. *Keep everything in Next.js Node JavaScript* — forces either subprocess Python bridges or reimplementing ML/OR-Tools poorly in JS.
+  1. *Keep Next.js Node API routes + FastAPI only for ML* — splits tenancy/auth/campaign state across two server runtimes.
   2. *Microservices (separate Auth, Campaign, Trend, Intel, Auditor, Optimizer services)* — huge operational, deployment, and distributed-transaction overhead with zero benefit for current team size.
-- **Trade-offs:** Two runtimes in the repository (Node for Next.js frontend, Python for FastAPI backend/worker), mitigated by clean REST/OpenAPI contracts and Docker Compose for local development.
+- **Trade-offs:** Requires configuring CORS and verified Clerk Bearer token propagation from the Next.js frontend to the FastAPI backend (`NEXT_PUBLIC_API_BASE_URL` / server proxy) and running two local dev processes (`next dev` + `uvicorn`), cleanly handled by Docker Compose in later steps.
 
 ---
 
@@ -58,12 +58,12 @@
 
 ## 4. Authentication Provider
 
-- **Decision:** Use a reputable hosted/standard auth boundary (**Auth.js v5** with verified DB/OAuth sessions OR **Clerk** for managed multi-org identity) integrated at the Next.js edge and verified server-side via signed JWT/session introspection at the FastAPI API boundary. Keep an explicit **local development demo switch disabled by default in production** (fail-closed when auth env vars are missing).
-- **Reason:** Building password hashing, token rotation, email verification, and session revocation from scratch introduces avoidable security risk (`prompt.md` §12). Using Auth.js or Clerk keeps identity standard while allowing FastAPI to remain stateless or session-verified without trusting browser-supplied `user_id`/`organization_id` headers.
+- **Decision (Confirmed):** Use **Clerk** (`@clerk/nextjs` for sign-in, sign-up, session management, and workspace switcher in the Next.js frontend; **JWKS-verified Clerk JWT Bearer authentication** inside the **FastAPI** backend). Keep an explicit **local development demo switch disabled by default in production** (fail-closed when Clerk env vars / JWKS settings are missing).
+- **Reason:** Building password hashing, token rotation, email verification, invitations, and session revocation from scratch introduces avoidable security risk (`prompt.md` §12). Clerk provides managed authentication and multi-organization support out of the box while FastAPI verifies every incoming JWT signature, issuer, audience/authorized party, expiration, and organization membership server-side—never trusting browser-supplied `user_id` or `organization_id` headers.
 - **Alternatives considered:**
-  1. *Custom FastAPI JWT + bcrypt users table* — adds security maintenance burden (password resets, brute-force lockouts, email verification, MFA).
-  2. *Supabase Auth* — viable if adopting Supabase Postgres, though tying auth to one Postgres host reduces portability.
-- **Trade-offs:** Auth.js keeps identity data in our own PostgreSQL database (zero external vendor lock-in, slight setup effort for OAuth/email provider), whereas Clerk speeds up org-switcher/invitations UI at the cost of external vendor dependency and webhook sync. **Human decision needed before Step 2** (see Open Decisions below). No auth credentials are configured yet.
+  1. *Auth.js v5 with PostgreSQL adapter* — avoids external vendor lock-in, but requires implementing org invitations, role switching, and email/OAuth verification flows manually.
+  2. *Custom FastAPI JWT + bcrypt users table* — high security maintenance burden.
+- **Trade-offs:** Introduces a managed dependency on Clerk and requires syncing or mapping Clerk `user_id` / `org_id` / roles (`Owner`, `Admin`, `Manager`, `Viewer`) into our PostgreSQL tenancy model (via Clerk session claims + webhook/upsert sync) so organization isolation works end-to-end. No Clerk credentials are configured yet.
 
 ---
 
@@ -143,10 +143,14 @@
 
 ---
 
-## Unresolved Decisions Requiring Human Sign-Off Before Step 2+
+## Confirmed Decisions & Remaining Items Before Step 2+
 
-1. **Authentication implementation:** Managed **Clerk** (fastest multi-org UI & invitations) vs. **Auth.js v5** stored in our PostgreSQL database (zero external vendor dependency, requires email/OAuth provider env setup).
-2. **Pseudonymous creator identity across dataset imports:** Policy finalized in [PRODUCT_AND_DATA_POLICIES.md](./PRODUCT_AND_DATA_POLICIES.md) §5: use organization-scoped `HMAC-SHA256` for license-permitted longitudinal imports, and random per-import salts when cross-import linkage is restricted. Confirm key-storage mechanism (KMS vs. env/secret manager) in Step 4/8.
-3. **Approval dual-control policy:** Allow single `Manager`/`Owner` self-approval for small brand teams vs. require a different user (`Owner`/`Admin`) to approve plans submitted by a `Manager`.
-4. **First approved public dataset & historical simulation date:** Select and legally approve the initial public creator-post dataset (e.g., Meta Content Library via approved access, Kim et al. WWW 2020 upon author terms review, or another verified public CC/open-license post dataset) before Step 8/10.
-5. **LLM provider choice:** Select preferred provider (`Gemini`, `OpenAI`, or `Anthropic`) and supply server-side env credentials when ready to wire Step 15–16 NLU and Baseline 2 evaluation.
+### Confirmed by Project Owner
+- **Backend / API:** All backend and API endpoints will be implemented in **Python FastAPI**.
+- **Authentication:** **Clerk** (`@clerk/nextjs` + FastAPI JWT/JWKS verification).
+
+### Remaining Decisions Requiring Human Sign-Off
+1. **Approval dual-control policy:** Allow single `Manager`/`Owner` self-approval for small brand teams vs. require a different user (`Owner`/`Admin`) to approve plans submitted by a `Manager`.
+2. **Key storage for `org_hmac_secret`:** Dedicated secret manager / KMS vs. encrypted organization secret column in PostgreSQL (needed by Step 4/8).
+3. **First approved public dataset & historical simulation date:** Select and legally approve the initial public creator-post dataset (e.g., Meta Content Library via approved access, Kim et al. WWW 2020 upon author terms review, or another verified public CC/open-license post dataset) before Step 8/10.
+4. **LLM provider choice:** Select preferred provider (`Gemini`, `OpenAI`, or `Anthropic`) and supply server-side env credentials when ready to wire Step 15–16 NLU and Baseline 2 evaluation.
