@@ -1,7 +1,7 @@
 # Spend It Right — Development Status
 
 **Last updated:** 2026-12-31  
-**Current phase:** Step 1 — Policies, Architecture Decisions, Data Backup, and Engineering Baseline (per [docs/master_checklist.md](./master_checklist.md) Part E & F)
+**Current phase:** Step 2 — Authentication & Organization Model (`Clerk` + `FastAPI`), verified after passing Step 1 baseline ([STEP_1_FINAL_REVIEW.md](./STEP_1_FINAL_REVIEW.md))
 
 ---
 
@@ -23,7 +23,7 @@
 | Workstream | Current State | Blocking Gate / Next Step |
 | --- | --- | --- |
 | Frontend page shell | Built for prototype workflows (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`). | Needs auth/org UI, real Plan Studio allocation/comparison UI, and Playwright tests in later steps. |
-| Authentication & multi-tenancy | Confirmed: **Clerk** + **FastAPI** JWT verification (`Settings` unconfigured) | **Next gated step (Step 2):** Scaffold FastAPI service + Clerk auth/organization boundary once ready to start Step 2 coding. |
+| Authentication & multi-tenancy | Step 2 implemented locally (`Clerk` + `FastAPI`); awaiting real Clerk env keys | **Next gated step (Step 3):** Tenant authorization/isolation integration tests & PostgreSQL prep (Step 4). |
 | PostgreSQL & migrations | Not implemented (local JSON only). | Blocked until Step 2 completes; scheduled for Step 4–5. |
 | Dataset sourcing & import gate | CSV importer exists locally; **no dataset imported or legally approved**. | Candidate sources listed in [data-provenance.md](./data-provenance.md); team review/selection required before Step 8. |
 | Influencer Intel ML | Training script `ml/train.py` exists (`ml/requirements.txt` pinned to `joblib==1.6.0`, `numpy==2.3.5`, `scikit-learn==1.10.0` and verified in project `.venv`). No model trained or deployed. | Blocked on approved real-post dataset (Step 8–12). |

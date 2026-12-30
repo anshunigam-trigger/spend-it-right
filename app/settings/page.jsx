@@ -1,10 +1,29 @@
 import Link from "next/link";
+import { getServerAuthConfig } from "@/lib/auth-config";
+import SettingsWorkspace from "./SettingsWorkspace";
 import "./settings.css";
 
 export const dynamic = "force-dynamic";
 
 export default function SettingsPage() {
-  const provider = process.env.LLM_PROVIDER?.trim();
+  const { clerkConfigured, apiBaseUrl } = getServerAuthConfig();
+  const provider = process.env.LLM_PROVIDER?.trim() ?? "";
   const llmConfigured = Boolean(provider && process.env.LLM_API_KEY);
-  return <div className="app-frame"><main className="main-content"><header className="topbar"><div className="breadcrumbs"><Link href="/">Workspace</Link><span>/</span>Settings</div><span className="demo-pill"><i /> LOCAL SETUP</span></header><section className="page-wrap settings-page"><div className="eyebrow">ADMINISTRATION</div><h1>Settings</h1><p className="subtitle">Current workspace configuration and connected capabilities.</p><section className="settings-card"><div className="eyebrow">GENERAL</div><div className="settings-row"><span>Workspace</span><b>Demo workspace · local only</b></div><div className="settings-row"><span>Default currency</span><b>INR (₹)</b></div><div className="settings-row"><span>Data storage</span><b>Local JSON files</b></div></section><section className="settings-card"><div className="eyebrow">ACCESS AND PERMISSIONS</div><div className="settings-row"><span>Authentication</span><b className="unavailable">Not configured</b></div><div className="settings-row"><span>Organization membership</span><b className="unavailable">Not configured</b></div><div className="settings-row"><span>Role-based permissions</span><b className="unavailable">Not configured</b></div><p className="settings-note">This app currently runs as a single local workspace. It must not be used for shared organization data or approvals.</p></section><section className="settings-card"><div className="eyebrow">INTEGRATIONS</div><div className="settings-row"><span>Language model</span><b className={llmConfigured ? "configured" : "unavailable"}>{llmConfigured ? `${provider} configured · server side` : "Not configured · manual brief mode available"}</b></div><div className="settings-row"><span>Authorized data source</span><b className="unavailable">User-imported CSV only</b></div><p className="settings-note">Provider secrets are read from server environment variables and are never shown here. No integration is assumed to work until configured and verified.</p><Link className="text-link" href="/data">Review data source setup →</Link></section><section className="settings-card"><div className="eyebrow">AUDIT HISTORY</div><p className="settings-note">Campaign edits, revisions, and undo actions are recorded in local campaign version history. Workspace sign-in events, invitations, role changes, and export audit events are not implemented.</p><Link className="text-link" href="/campaigns">Open campaign history →</Link></section></section></main></div>;
+
+  return (
+    <div className="app-frame">
+      <main className="main-content">
+        <header className="topbar">
+          <div className="breadcrumbs"><Link href="/">Workspace</Link><span>/</span>Settings</div>
+          <span className="demo-pill"><i /> {clerkConfigured ? "CLERK + FASTAPI" : "LOCAL SETUP"}</span>
+        </header>
+        <SettingsWorkspace
+          clerkConfigured={clerkConfigured}
+          apiBaseUrl={apiBaseUrl}
+          llmProvider={provider}
+          llmConfigured={llmConfigured}
+        />
+      </main>
+    </div>
+  );
 }

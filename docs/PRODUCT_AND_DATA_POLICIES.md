@@ -36,7 +36,7 @@ Every authenticated user acts within an explicit `organization_id` resolved from
 | Manage campaign creator shortlists | Yes | Yes | Yes | No |
 | Trigger agent runs & generate / revise plans | Yes | Yes | Yes | No |
 | Submit a plan version for approval | Yes | Yes | Yes | No |
-| Approve / reject a submitted plan version | Yes | Yes | Configurable (off if dual-control enabled) | No |
+| Approve / reject a submitted plan version | Yes (not self-submitted) | Yes (not self-submitted) | Yes (peer only; cannot self-approve) | No |
 | Export campaign / plan reports (JSON, CSV, PDF) | Yes | Yes | Yes | Permitted plans only |
 | Register candidate dataset source | Yes | Yes | No | No |
 | Approve / reject dataset source review | Yes | Yes | No | No |
@@ -47,7 +47,7 @@ Every authenticated user acts within an explicit `organization_id` resolved from
 | Delete organization / transfer ownership | Yes | No | No | No |
 
 > [!IMPORTANT]
-> **Self-approval safeguard:** Organizations may enable strict dual-control (recommended default for agency/enterprise workspaces), under which the user who submitted a plan version cannot be the user who approves that exact version.
+> **Strict dual-control approval safeguard (Enforced):** The user who submits a plan version for approval **cannot self-approve** that exact version. An `Owner`, `Admin`, or another eligible peer reviewer in the same organization must review and approve/reject the submitted plan version.
 
 ---
 

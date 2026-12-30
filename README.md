@@ -26,6 +26,13 @@ npm run build
 npm start
 ```
 
+FastAPI backend & tests (using `.venv`):
+
+```bash
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m pytest backend/tests -v
+```
+
 ## Current architecture and limits
 
 - Next.js App Router and JavaScript (`.js` / `.jsx`).
