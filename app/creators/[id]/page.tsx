@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCreator, getDataset } from "@/lib/dataset";
+import "../creators.css";
+
+export const dynamic = "force-dynamic";
+const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+
+export default async function CreatorDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [creator, dataset] = await Promise.all([getCreator(id), getDataset()]);
+  if (!creator?.summary || !dataset) notFound();
+  const summary = creator.summary;
+  return <div className="app-frame"><main className="main-content"><header className="topbar"><div className="breadcrumbs"><Link href="/creators">Creators</Link><span>/</span>Creator · {id.slice(0, 8)}</div><div className="top-actions"><span className="demo-pill"><i /> SOURCE DATA</span></div></header><section className="page-wrap creator-profile"><Link className="back-link" href="/creators">← Back to creators</Link><div className="profile-hero"><div className="profile-avatar">{id.slice(0, 2).toUpperCase()}</div><div><div className="eyebrow">ANONYMIZED PUBLIC / AUTHORIZED RECORD</div><h1>Creator · {id.slice(0, 8)}</h1><p className="subtitle">Profile contains observed post history only. The creator’s identity and handle are not stored.</p></div></div><div className="profile-metrics"><article><span>POSTS IN SOURCE DATA</span><b>{number.format(summary.postCount)}</b></article><article><span>MEDIAN OBSERVED LIKES</span><b>{number.format(summary.medianLikes)}</b></article><article><span>MEDIAN OBSERVED COMMENTS</span><b>{number.format(summary.medianComments)}</b></article>{summary.medianViews !== undefined && <article><span>MEDIAN OBSERVED VIEWS</span><b>{number.format(summary.medianViews)}</b></article>}</div><section className="detail-panel"><div className="eyebrow">HISTORICAL PERFORMANCE</div><h2>Observed source posts</h2><p className="panel-desc">Dataset: {dataset.title} · {new Date(summary.firstPostAt).toLocaleDateString("en-IN")} to {new Date(summary.latestPostAt).toLocaleDateString("en-IN")}. These are historical counts; they are not a prediction of the next post.</p><div className="post-table"><div className="post-table-row post-table-header"><span>Published</span><span>Likes</span><span>Comments</span><span>Views</span><span>Topics</span></div>{creator.posts.map((post) => <div className="post-table-row" key={post.postKey}><span>{new Date(post.postedAt).toLocaleDateString("en-IN")}</span><span>{number.format(post.likes)}</span><span>{number.format(post.comments)}</span><span>{post.views === undefined ? "Not supplied" : number.format(post.views)}</span><span>{post.hashtags.length ? post.hashtags.slice(0, 3).map((tag) => `#${tag}`).join(" ") : "—"}</span></div>)}</div></section><section className="audit-note"><div className="eyebrow">CAMPAIGN AUDITOR · REVIEW SIGNALS</div><b>{creator.audit.flaggedPostCount} posts differ from this creator’s own median by more than 5×.</b><p>{creator.audit.note}</p></section></section></main></div>;
+}

@@ -1,0 +1,50 @@
+# Spend It Right — Development Status
+
+**Last updated:** 2026-12-31  
+**Current phase:** Step 1 — Policies, Architecture Decisions, Data Backup, and Engineering Baseline (per [docs/master_checklist.md](./master_checklist.md) Part E & F)
+
+---
+
+## Step 1 Status Matrix
+
+| Step 1 Deliverable | Status | Evidence / Notes |
+| --- | --- | --- |
+| Repository & spec inspection | Complete | Inspected all `app/`, `components/`, `lib/`, `ml/`, `tests/`, `docs/`, `data/`, and config files. Documented in [BASELINE_ASSESSMENT.md](./BASELINE_ASSESSMENT.md). |
+| Git status & repository baseline | Complete (local) | No `.git` existed initially; initialized Git repository on branch `main` with `.gitignore` safeguards and clean baseline commit. No remote origin configured yet. |
+| Local prototype data backup | Complete & verified | Created external timestamped backup at `C:\Hackthons\Encode-backups\spend-it-right-20261231T025031`; verified SHA-256 checksums, JSON parsing, and temp restore via `lib/campaigns.ts`. Original files preserved. Documented in [DATA_BACKUP_RECORD.md](./DATA_BACKUP_RECORD.md). |
+| Product & data policies | Complete | Created [PRODUCT_AND_DATA_POLICIES.md](./PRODUCT_AND_DATA_POLICIES.md) covering roles, permissions, campaign/plan/dataset/model lifecycles, anonymization, retention, audit logs, and observed/predicted/simulated distinctions. |
+| Architecture decisions | Complete | Created [ARCHITECTURE_DECISIONS.md](./ARCHITECTURE_DECISIONS.md) covering Next.js, FastAPI modular monolith, PostgreSQL, Auth, Object Storage, ML serving, Orchestration, OR-Tools optimizer, Job queues, Deployment, and Logging/Monitoring. |
+| Baseline checks & pre-step cleanup | Passing | `eslint`, `tsc --noEmit`, `node --test` (`3/3`), `py_compile ml/train.py`, `next build`, and production route smoke checks all passed. |
+
+---
+
+## Workstream Status Summary
+
+| Workstream | Current State | Blocking Gate / Next Step |
+| --- | --- | --- |
+| Frontend page shell | Built for prototype workflows (`Overview`, `Campaigns`, `Campaign Detail`, `Plan Studio`, `Creators`, `Trends`, `Model & Data`, `Reports`, `Settings`, `Search`). | Needs auth/org UI, real Plan Studio allocation/comparison UI, and Playwright tests in later steps. |
+| Authentication & multi-tenancy | Not implemented (`Settings` confirms unconfigured). | **Next gated step (Step 2):** Human decision on Clerk vs. Auth.js v5, then auth + org membership. |
+| PostgreSQL & migrations | Not implemented (local JSON only). | Blocked until Step 2 completes; scheduled for Step 4–5. |
+| Dataset sourcing & import gate | CSV importer exists locally; **no dataset imported or legally approved**. | Candidate sources listed in [data-provenance.md](./data-provenance.md); team review/selection required before Step 8. |
+| Influencer Intel ML | Training script `ml/train.py` exists (`ml/requirements.txt` has version pin mismatch noted in baseline). No model trained or deployed. | Blocked on approved real-post dataset (Step 8–12). |
+| Trend Scout & Campaign Auditor | Historical 30-day counts and `>5×` outlier notice only. | Scheduled for Step 13–14 after data & ML baseline. |
+| Orchestrator, NLU, & Optimizer | Deterministic keyword parser only; no LLM key configured, no OR-Tools optimizer. | Scheduled for Step 15–18. |
+| Deployment & challenge package | Undeployed local prototype; PDF report (<=5 pages) and 2-min demo video pending completion of core workflows. | Final release gates (Step 21–23). |
+
+---
+
+## Unresolved Decisions & Open Uncertainties
+
+1. **Missing spec document:** `docs/master_checklist.md` refers to `application_pages_and_functionalities.md`, which does not exist in `c:\Hackthons\Encode`. Confirm whether that document lives externally or if `prompt.md` + `docs/master_checklist.md` supersede it.
+2. **Authentication provider choice (required for Step 2):** Choose between **Clerk** (managed orgs/invitations) and **Auth.js v5** (sessions/accounts stored in our PostgreSQL DB).
+3. **Cross-import creator pseudonymization policy:** Confirm whether to retain per-import random salts (no cross-import tracking) or adopt an organization-scoped keyed HMAC pseudonym so longitudinal creator histories persist across dataset updates.
+4. **Plan approval dual-control:** Confirm whether a `Manager` may approve their own submitted plan in small workspaces or if strict two-person approval (`Manager` submits, `Owner`/`Admin` or peer approves) is mandatory by default.
+5. **`ml/requirements.txt` pin mismatch:** Update `scikit-learn==1.10.0` and `joblib==1.6.0` pins to reproducible available versions (e.g., matching verified local `scikit-learn==1.8.0`, `joblib==1.5.3`, `numpy==2.3.5`) when touching ML tooling in a coding step.
+6. **Permitted public dataset & historical simulation cutoff:** Select and approve the real public creator-post dataset before Step 8/10, and record whether follower counts in that dataset are post-time or crawl-time.
+7. **Challenge submission deadline & remote Git host:** Confirm the exact submission calendar date from the launch announcement and attach a remote GitHub repository when ready to push.
+
+---
+
+## Immediate Next Step
+
+Review and sign off on Step 1 policies and open decisions above, then proceed strictly to **Step 2: Authentication and organization model** (`Owner`, `Admin`, `Manager`, `Viewer` membership, protected routes, and session verification) without mixing in PostgreSQL full-schema migration or ML implementation yet.
