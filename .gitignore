@@ -8,6 +8,10 @@ coverage/
 .env.*
 !.env.example
 data/local/
+ml/data/
+ml/artifacts/
+*.joblib
+*.pkl
 __pycache__/
 .pytest_cache/
 .venv/

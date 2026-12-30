@@ -16,7 +16,7 @@
 | **Authentication** | **Auth.js (NextAuth v5)** or **Clerk** behind a server session boundary | Not implemented |
 | **Object Storage** | **S3-compatible object storage** (R2 / S3 in prod; local dir / MinIO in dev) | Local disk (`data/local/`) |
 | **ML Serving** | Versioned in-process Python inference service inside FastAPI | Offline candidate script `ml/train.py` invoked via `execFile` |
-| **Agent Orchestration** | Typed Python async orchestrator + vendor-neutral LLM adapter | Deterministic regex parser (`lib/campaigns.ts`) + static UI labels |
+| **Agent Orchestration** | Typed Python async orchestrator + vendor-neutral LLM adapter | Deterministic regex parser (`lib/campaigns.js`) + static UI labels |
 | **Budget Optimizer** | Deterministic **Google OR-Tools** integer/MILP solver (paise-integer math) | Not implemented |
 | **Job Queue** | PostgreSQL-backed background job table (`SKIP LOCKED`) + single worker process | Synchronous HTTP `execFile` (`POST /api/model`) |
 | **Deployment** | Vercel (or Node container) for Next.js + containerized FastAPI/worker + managed Postgres | Undeployed local dev/build only |
@@ -36,9 +36,9 @@
 ## 2. Backend Architecture
 
 - **Decision:** Adopt a **single FastAPI (Python 3.11+) modular monolith** for domain services, PostgreSQL repositories, ML training/inference, agent orchestration, and deterministic optimization—paired with Next.js server-side session handling/BFF proxying.
-- **Reason:** The core domain logic—`scikit-learn`/CatBoost/XGBoost model training and inference, OR-Tools constraint optimization, statistical/anomaly auditing, time-series forecasting, and structured LLM orchestration—is natively Python. Running these inside one FastAPI codebase removes fragile Node-to-Python `execFile` subprocess calls (`app/api/model/route.ts`), shares Pydantic v2 domain schemas across API, agents, and ML, and avoids multi-service network hops.
+- **Reason:** The core domain logic—`scikit-learn`/CatBoost/XGBoost model training and inference, OR-Tools constraint optimization, statistical/anomaly auditing, time-series forecasting, and structured LLM orchestration—is natively Python. Running these inside one FastAPI codebase removes fragile Node-to-Python `execFile` subprocess calls (`app/api/model/route.js`), shares Pydantic v2 domain schemas across API, agents, and ML, and avoids multi-service network hops.
 - **Alternatives considered:**
-  1. *Keep everything in Next.js Node TypeScript* — forces either subprocess Python bridges or reimplementing ML/OR-Tools poorly in JS.
+  1. *Keep everything in Next.js Node JavaScript* — forces either subprocess Python bridges or reimplementing ML/OR-Tools poorly in JS.
   2. *Microservices (separate Auth, Campaign, Trend, Intel, Auditor, Optimizer services)* — huge operational, deployment, and distributed-transaction overhead with zero benefit for current team size.
 - **Trade-offs:** Two runtimes in the repository (Node for Next.js frontend, Python for FastAPI backend/worker), mitigated by clean REST/OpenAPI contracts and Docker Compose for local development.
 
@@ -146,7 +146,7 @@
 ## Unresolved Decisions Requiring Human Sign-Off Before Step 2+
 
 1. **Authentication implementation:** Managed **Clerk** (fastest multi-org UI & invitations) vs. **Auth.js v5** stored in our PostgreSQL database (zero external vendor dependency, requires email/OAuth provider env setup).
-2. **Pseudonymous creator identity across dataset imports:** Keep per-import random salts (strongest privacy, blocks tracking a creator across separate CSV uploads) vs. organization-scoped HMAC salt (allows longitudinal creator history across incremental dataset imports, if permitted by dataset terms).
+2. **Pseudonymous creator identity across dataset imports:** Policy finalized in [PRODUCT_AND_DATA_POLICIES.md](./PRODUCT_AND_DATA_POLICIES.md) §5: use organization-scoped `HMAC-SHA256` for license-permitted longitudinal imports, and random per-import salts when cross-import linkage is restricted. Confirm key-storage mechanism (KMS vs. env/secret manager) in Step 4/8.
 3. **Approval dual-control policy:** Allow single `Manager`/`Owner` self-approval for small brand teams vs. require a different user (`Owner`/`Admin`) to approve plans submitted by a `Manager`.
 4. **First approved public dataset & historical simulation date:** Select and legally approve the initial public creator-post dataset (e.g., Meta Content Library via approved access, Kim et al. WWW 2020 upon author terms review, or another verified public CC/open-license post dataset) before Step 8/10.
 5. **LLM provider choice:** Select preferred provider (`Gemini`, `OpenAI`, or `Anthropic`) and supply server-side env credentials when ready to wire Step 15–16 NLU and Baseline 2 evaluation.
